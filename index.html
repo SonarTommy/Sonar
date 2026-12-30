@@ -258,33 +258,6 @@ section{padding:120px 0;}
 .founder-tags{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:40px;}
 .f-tag{background:rgba(196,154,60,.08);border:1px solid rgba(196,154,60,.15);color:rgba(196,154,60,.8);font-size:12px;letter-spacing:1px;padding:8px 16px;border-radius:30px;}
 
-/* ─── BLUEPRINT ─── */
-#blueprint{background:var(--ink2);padding:120px 0;}
-.bp-lock{background:var(--ink);border-radius:24px;padding:52px;text-align:center;max-width:480px;margin:52px auto 0;border:1px solid rgba(250,250,247,.06);}
-.bp-lock-icon{font-size:40px;margin-bottom:16px;}
-.bp-lock-h{font-family:var(--serif);font-size:28px;color:var(--white);margin-bottom:8px;font-style:italic;}
-.bp-lock-p{font-size:14px;color:var(--muted);margin-bottom:28px;}
-.bp-input{width:100%;background:rgba(250,250,247,.05);border:1px solid rgba(250,250,247,.1);border-radius:14px;padding:15px 20px;font-size:15px;color:var(--white);outline:none;font-family:var(--sans);text-align:center;letter-spacing:4px;margin-bottom:12px;transition:border-color .2s;}
-.bp-input:focus{border-color:rgba(196,154,60,.4);}
-.bp-input::placeholder{letter-spacing:0;color:rgba(250,250,247,.2);}
-.bp-btn{width:100%;background:var(--gold);color:var(--ink);padding:15px;border-radius:14px;font-size:15px;font-weight:600;border:none;cursor:pointer;font-family:var(--sans);transition:background .2s;}
-.bp-btn:hover{background:var(--gold2);}
-.bp-err{font-size:12px;color:#E85A2A;margin-top:8px;display:none;}
-.bp-reveal{display:none;margin-top:60px;}
-.bp-reveal.open{display:block;}
-.bp-phases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
-.bp-phase{background:var(--ink);border-radius:20px;padding:28px;border:1px solid rgba(250,250,247,.06);}
-.bp-phase-tag{font-size:10px;font-weight:600;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;opacity:.8;}
-.bp-phase-h{font-family:var(--serif);font-size:20px;color:var(--white);margin-bottom:4px;font-style:italic;}
-.bp-phase-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
-.bp-item{font-size:13px;color:var(--muted);padding-left:14px;position:relative;margin-bottom:7px;line-height:1.5;}
-.bp-item::before{content:'→';position:absolute;left:0;color:var(--gold);font-size:11px;}
-.bp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
-.bp-tag{background:rgba(250,250,247,.05);border:1px solid rgba(250,250,247,.08);padding:4px 10px;border-radius:6px;font-size:10px;color:var(--muted);}
-.bp-ask{background:linear-gradient(135deg,rgba(196,154,60,.1),rgba(107,63,160,.06));border:1px solid rgba(196,154,60,.15);border-radius:20px;padding:40px;text-align:center;}
-.bp-ask-n{font-family:var(--serif);font-size:52px;color:var(--gold);margin-bottom:8px;font-style:italic;}
-.bp-ask-p{font-size:14px;color:var(--muted);line-height:1.8;max-width:540px;margin:0 auto;}
-
 /* ─── WAITLIST ─── */
 #waitlist{background:var(--ink);padding:140px 0;text-align:center;position:relative;overflow:hidden;}
 #waitlist::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%, rgba(196,154,60,.06),transparent 70%);pointer-events:none;}
@@ -324,7 +297,7 @@ footer{background:var(--ink);border-top:1px solid rgba(250,250,247,.05);padding:
   .hero-word{font-size:clamp(52px,14vw,100px);}
   .stats-scroll{padding-bottom:20px;}
   .dead-apps,.steps,.tam-row{grid-template-columns:1fr 1fr;}
-  .unicorn-layout,.demo-layout,.why-now,.bp-phases{grid-template-columns:1fr;}
+  .unicorn-layout,.demo-layout,.why-now{grid-template-columns:1fr;}
   .studies{grid-template-columns:1fr 1fr;}
   .phone-wrap{order:-1;}
   .wl-form{flex-direction:column;}
@@ -882,65 +855,6 @@ footer{background:var(--ink);border-top:1px solid rgba(250,250,247,.05);padding:
   </div>
 </section>
 
-<!-- BLUEPRINT -->
-<section id="blueprint">
-  <div class="container">
-    <div class="s-label sr">engineering blueprint</div>
-    <h2 class="sr" style="font-family:var(--serif);font-size:clamp(38px,5vw,60px);line-height:1.15;font-style:italic;margin-bottom:10px;">How we build it.</h2>
-    <p class="sr" style="font-size:15px;color:var(--muted);max-width:480px;">For investors, engineering candidates, and YC partners.</p>
-    <div class="bp-lock" id="bpLock">
-      <div class="bp-lock-icon">🔐</div>
-      <div class="bp-lock-h">Blueprint Access</div>
-      <div class="bp-lock-p">Password required to unlock the full engineering roadmap.</div>
-      <input type="password" class="bp-input" id="bpPw" placeholder="enter password">
-      <button class="bp-btn" onclick="checkBp()">unlock blueprint</button>
-      <div class="bp-err" id="bpErr">incorrect password</div>
-    </div>
-    <div class="bp-reveal" id="bpReveal">
-      <div class="bp-phases">
-        <div class="bp-phase">
-          <div class="bp-phase-tag">Phase 1 · Days 1–30</div>
-          <div class="bp-phase-h">Foundation</div>
-          <div class="bp-phase-sub">Hire 1: Backend / Algorithm Engineer</div>
-          <div class="bp-item">Spotify &amp; Apple Music OAuth</div>
-          <div class="bp-item">Listening history ingestion pipeline</div>
-          <div class="bp-item">PostgreSQL schema: users, tracks, plays, matches</div>
-          <div class="bp-item">Rarity-weighted matching algorithm — live</div>
-          <div class="bp-item">Real match scores replacing demo data</div>
-          <div class="bp-tags"><span class="bp-tag">Node.js</span><span class="bp-tag">PostgreSQL</span><span class="bp-tag">Redis</span><span class="bp-tag">AWS</span></div>
-        </div>
-        <div class="bp-phase">
-          <div class="bp-phase-tag">Phase 2 · Days 31–60</div>
-          <div class="bp-phase-h">Product</div>
-          <div class="bp-phase-sub">Hire 2: Mobile Engineer (iOS + Android)</div>
-          <div class="bp-item">React Native — TestFlight build</div>
-          <div class="bp-item">Real-time proximity via WebSockets</div>
-          <div class="bp-item">Push notifications for unicorn matches</div>
-          <div class="bp-item">Stripe subscription — $8.99/month</div>
-          <div class="bp-item">50 real users at NYU campus</div>
-          <div class="bp-tags"><span class="bp-tag">React Native</span><span class="bp-tag">Expo</span><span class="bp-tag">Stripe</span><span class="bp-tag">WebSockets</span></div>
-        </div>
-        <div class="bp-phase">
-          <div class="bp-phase-tag">Phase 3 · Days 61–90</div>
-          <div class="bp-phase-h">Scale</div>
-          <div class="bp-phase-sub">Hire 3: Full-Stack / Web Engineer</div>
-          <div class="bp-item">App Store &amp; Google Play launch</div>
-          <div class="bp-item">500+ users across 3 campuses</div>
-          <div class="bp-item">First venue partnership signed</div>
-          <div class="bp-item">First MRR from premium subscriptions</div>
-          <div class="bp-item">Claude API — sonic archetype generation</div>
-          <div class="bp-tags"><span class="bp-tag">Next.js</span><span class="bp-tag">Tailwind</span><span class="bp-tag">Claude API</span><span class="bp-tag">Vercel</span></div>
-        </div>
-      </div>
-      <div class="bp-ask">
-        <div style="font-size:10px;color:rgba(196,154,60,.6);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;">YC Summer 2026 · funding ask</div>
-        <div class="bp-ask-n">$500,000 · 7%</div>
-        <div class="bp-ask-p">3 engineering hires · AWS infrastructure · Campus ambassador programs at NYU, UCLA &amp; TMU · 6 months runway to App Store launch, 500+ users, first venue partnership, first MRR.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- BRAND SEAL -->
 <section id="brand-seal">
   <div class="bs-inner">
@@ -1074,21 +988,6 @@ footer{background:var(--ink);border-top:1px solid rgba(250,250,247,.05);padding:
   // and a hidden element never counts as intersecting.
   obs.observe(frame.parentElement);
 })();
-
-// BLUEPRINT
-function checkBp(){
-  var pw=document.getElementById('bpPw').value;
-  if(pw.toLowerCase()==='california'){
-    document.getElementById('bpLock').style.display='none';
-    document.getElementById('bpReveal').classList.add('open');
-  } else {
-    var err=document.getElementById('bpErr');
-    err.style.display='block';
-    document.getElementById('bpPw').value='';
-    setTimeout(function(){err.style.display='none';},2000);
-  }
-}
-document.getElementById('bpPw').addEventListener('keydown',function(e){if(e.key==='Enter')checkBp();});
 
 // WAITLIST
 // Only say "you're on the list" once Netlify has accepted the signup.
