@@ -866,7 +866,7 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
       <div style="position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:13px;color:rgba(255,255,255,.9);">what's yours?</div>
-          <div style="font-size:9.5px;color:rgba(184,137,42,.65);letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">sonartommy.github.io/Sonar</div>
+          <div style="font-size:9.5px;color:rgba(184,137,42,.65);letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;">sonarconnect.netlify.app</div>
         </div>
         <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#B8892A,#6B3FA0);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garant',serif;font-size:15px;font-weight:700;color:white;">s</div>
       </div>
@@ -2142,11 +2142,6 @@ var hotspots=[{dot:'#E85A2A',name:'Avant Gardner',loc:'East Williamsburg',count:
 var hl=document.getElementById('hotspotList');
 if(hl){hotspots.forEach(function(h,i){var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:11px;padding:10px 0;'+(i<hotspots.length-1?'border-bottom:1px solid var(--bdr);':'');d.innerHTML='<div style="width:10px;height:10px;border-radius:50%;background:'+h.dot+';flex-shrink:0;"></div><div style="flex:1;"><div style="font-size:13px;color:var(--ink);font-weight:500;">'+h.name+'</div><div style="font-size:11px;color:var(--ink3);margin-top:1px;">'+h.loc+' · '+h.time+'</div></div><div style="text-align:right;"><div class="serif" style="font-size:16px;font-weight:700;color:var(--ink);">'+h.count+'</div><div style="font-size:9px;color:var(--ink3);">matches</div></div>';hl.appendChild(d);});}
 
-// ── MESSAGES ──
-var msgs=[{photo:'g2_woman5',n:'Zara Ahmed',last:'pawsa b2b kettama at avant gardner friday — you in??',time:'3m',p:94,unread:true},{photo:'g3_f9',n:'Marcus T.',last:'meet your padre has been on repeat for 3 weeks',time:'1h',p:78,unread:false},{photo:'g3_f13',n:'Leila K.',last:'under your spell by snow strippers goes so hard',time:'2h',p:71,unread:false},{photo:'g3_f4',n:'Ryan M.',last:'kiki valjiic set last night was on another level',time:'4h',p:65,unread:false}];
-var ml=document.getElementById('msgList');
-if(ml){msgs.forEach(function(m){var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--bdr);cursor:pointer;';var imgSrc=PHOTOS[m.photo]?'url('+PHOTOS[m.photo]+')':'';d.innerHTML='<div style="position:relative;flex-shrink:0;"><div style="width:52px;height:52px;border-radius:17px;background-color:var(--surf2);background-size:cover;background-position:center;background-image:'+imgSrc+';box-shadow:var(--sh-sm);"></div>'+(m.unread?'<div style="position:absolute;top:-2px;right:-2px;width:11px;height:11px;background:var(--gold);border:2.5px solid var(--bg);border-radius:50%;"></div>':'')+'</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;"><span style="font-size:14px;font-weight:600;color:var(--ink);">'+m.n+'</span><span style="font-size:11px;color:var(--ink3);">'+m.time+'</span></div><div style="font-size:12px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+m.last+'</div><span class="chip g" style="font-size:10px;padding:2px 8px;margin-top:4px;">'+m.p+'% match</span></div>';ml.appendChild(d);});}
-
 // ── SONIC TRAITS ──
 var traits=[{name:'genre eclecticism',v:94,c:'var(--gold)',e:'🌍'},{name:'underground knowledge',v:88,c:'var(--violet)',e:'⚡'},{name:'peak hour energy',v:91,c:'var(--ice)',e:'🌙'},{name:'bass sensitivity',v:85,c:'var(--green)',e:'🔊'}];
 var st=document.getElementById('vibeTraits');
@@ -2191,9 +2186,9 @@ window.showToast=function(icon,title,sub,dur){
 
 // ── SHARE / INVITE — viral helpers ───────────────────────────
 window.shareSonicCard=function(){
-  var text="My sonic archetype is Night Architect — 2am peak, 847 artists, top 0.3%. What's yours? sonartommy.github.io/Sonar";
+  var text="My sonic archetype is Night Architect — 2am peak, 847 artists, top 0.3%. What's yours? sonarconnect.netlify.app";
   if(navigator.share){
-    navigator.share({title:'My Sonic Archetype · Sonar',text:text,url:'https://sonartommy.github.io/Sonar/'}).catch(function(){});
+    navigator.share({title:'My Sonic Archetype · Sonar',text:text,url:'https://sonarconnect.netlify.app/'}).catch(function(){});
   } else if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){showToast('📋','card copied','paste it anywhere — let friends see their archetype too');}).catch(function(){showToast('✨','share ready','your sonic card is ready to share');});
   } else {
@@ -2201,9 +2196,9 @@ window.shareSonicCard=function(){
   }
 };
 window.inviteAFriend=function(){
-  var text='Come find me on Sonar — it matches you with people near you based on how you actually listen to music. sonartommy.github.io/Sonar';
+  var text='Come find me on Sonar — it matches you with people near you based on how you actually listen to music. sonarconnect.netlify.app';
   if(navigator.share){
-    navigator.share({title:'Join me on Sonar',text:text,url:'https://sonartommy.github.io/Sonar/'}).catch(function(){});
+    navigator.share({title:'Join me on Sonar',text:text,url:'https://sonarconnect.netlify.app/'}).catch(function(){});
   } else if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){showToast('💌','invite copied','paste it in any message — they join your sonic circle');}).catch(function(){showToast('💌','invite ready','share the link with anyone who listens like you');});
   } else {
@@ -2536,12 +2531,12 @@ function getBadge(genre,pct){
 
 // ── DISCOVER DATA ─────────────────────────────────────────────
 var DISCOVER_USERS=[
-  {photo:'g2_woman5',name:'Zara Ahmed',  loc:'Soho · 0.4mi',        pct:94,rank:1,delta:0, online:true, isNew:false,genres:[{g:'Tech House',p:34},{g:'Hip-hop',p:28},{g:'Dark R&B',p:18}]},
-  {photo:'g3_f9',    name:'Marcus T.',   loc:'Brooklyn · 0.8mi',    pct:78,rank:2,delta:2, online:true, isNew:false,genres:[{g:'Tech House',p:42},{g:'Hip-hop',p:30},{g:'Hyperpop',p:14}]},
-  {photo:'g3_f13',   name:'Leila K.',   loc:'LES · 1.2mi',         pct:71,rank:3,delta:-1,online:false,isNew:false,genres:[{g:'Hip-hop',p:38},{g:'R&B',p:26},{g:'Electronic',p:20}]},
-  {photo:'g3_f4',    name:'Ryan M.',    loc:'Bushwick · 1.5mi',    pct:65,rank:4,delta:3, online:false,isNew:true, genres:[{g:'Techno',p:44},{g:'Dark R&B',p:28},{g:'Hip-hop',p:16}]},
-  {photo:'g3_f8',    name:'Amara S.',   loc:'Harlem · 2mi',        pct:59,rank:5,delta:0, online:true, isNew:false,genres:[{g:'Electronic',p:36},{g:'Hip-hop',p:32},{g:'R&B',p:18}]},
-  {photo:'g2_man2',  name:'Dev P.',     loc:'Williamsburg · 2.2mi',pct:54,rank:6,delta:-2,online:false,isNew:false,genres:[{g:'Tech House',p:58},{g:'Techno',p:26},{g:'Electronic',p:10}]},
+  {photo:'g2_woman5',name:'Zara Ahmed',  loc:'Soho · 0.4mi',        pct:94,rank:1,delta:0, online:true, isNew:false,artists:['Pawsa','Drake','PARTYNEXTDOOR','Kettama','Kiki Valjiic','Somewhen'],genres:[{g:'Tech House',p:34},{g:'Hip-hop',p:28},{g:'Dark R&B',p:18}]},
+  {photo:'g3_f9',    name:'Marcus T.',   loc:'Brooklyn · 0.8mi',    pct:78,rank:2,delta:2, online:true, isNew:false,artists:['Kettama','PARTYNEXTDOOR','Drake'],genres:[{g:'Tech House',p:42},{g:'Hip-hop',p:30},{g:'Hyperpop',p:14}]},
+  {photo:'g3_f13',   name:'Leila K.',   loc:'LES · 1.2mi',         pct:71,rank:3,delta:-1,online:false,isNew:false,artists:['Snow Strippers','Drake'],genres:[{g:'Hip-hop',p:38},{g:'R&B',p:26},{g:'Electronic',p:20}]},
+  {photo:'g3_f4',    name:'Ryan M.',    loc:'Bushwick · 1.5mi',    pct:65,rank:4,delta:3, online:false,isNew:true, artists:['Kiki Valjiic','The Weeknd','Kettama'],genres:[{g:'Techno',p:44},{g:'Dark R&B',p:28},{g:'Hip-hop',p:16}]},
+  {photo:'g3_f8',    name:'Amara S.',   loc:'Harlem · 2mi',        pct:59,rank:5,delta:0, online:true, isNew:false,artists:['Somewhen','Drake','PARTYNEXTDOOR','Yebba'],genres:[{g:'Electronic',p:36},{g:'Hip-hop',p:32},{g:'R&B',p:18}]},
+  {photo:'g2_man2',  name:'Dev P.',     loc:'Williamsburg · 2.2mi',pct:54,rank:6,delta:-2,online:false,isNew:false,artists:['Kettama','Pawsa','mischluft'],genres:[{g:'Tech House',p:58},{g:'Techno',p:26},{g:'Electronic',p:10}]},
 ];
 
 function makeUserCard(u,clickFn){
@@ -2714,7 +2709,7 @@ window.runSearch=function(query){
   if(!query||query.length<1){window.clearSearch();return;}
   if(clear)clear.style.display='block';if(def)def.style.display='none';if(res)res.style.display='block';
   var q=query.toLowerCase();
-  var matches=DISCOVER_USERS.filter(function(u){return u.name.toLowerCase().includes(q)||u.genres.some(function(g){return g.g.toLowerCase().includes(q);});});
+  var matches=DISCOVER_USERS.filter(function(u){return u.name.toLowerCase().includes(q)||u.genres.some(function(g){return g.g.toLowerCase().includes(q);})||u.artists.some(function(a){return a.toLowerCase().includes(q);});});
   if(list){list.innerHTML='';matches.forEach(function(u){list.appendChild(makeUserCard(u));});}
   if(empty)empty.style.display=matches.length===0?'block':'none';
 };
@@ -3674,6 +3669,22 @@ window.skipToApp = function() {
 };
 
 
+// ── NUMBER COUNT-UP ──────────────────────────────────────
+// Shows `from` straight away, waits `delay` ms, then eases to `to`.
+function animateCounter(node,from,to,dur,suffix,decimals,delay){
+  function show(v){node.textContent=v.toFixed(decimals||0)+(suffix||'');}
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){show(to);return;}
+  show(from);
+  setTimeout(function(){
+    var start=performance.now();
+    requestAnimationFrame(function frame(t){
+      var p=Math.min(1,Math.max(0,(t-start)/dur));
+      show(from+(to-from)*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(frame);
+    });
+  },delay||0);
+}
+
 // ── GOSCREEN PATCH ──────────────────────────────────────
 (function(){
   var _b=window.goScreen;
@@ -3683,7 +3694,12 @@ window.skipToApp = function() {
       [{el:'matchedSongsList',fn:'buildMatchedSongs'},{el:'nicheSongsList',fn:'buildNicheSongs'},{el:'genreMatchBars',fn:'buildGenreMatchBars'},{el:'matchedArtistsList',fn:'buildMatchedArtists'}].forEach(function(x){var e=document.getElementById(x.el);if(e&&!e._b){e._b=true;if(typeof window[x.fn]==='function')window[x.fn]();}});
     }
     if(id==='sc-match'){setTimeout(function(){var s=document.getElementById('matchScoreNum');if(s&&!s._a){s._a=true;animateCounter(s,60,94,1400,'',0);}},100);}
-    if(id==='sc-unicorn'){setTimeout(function(){var p=document.getElementById('unicornPct');if(p&&!p._a){p._a=true;animateCounter(p,12.0,0.4,2000,'%',1);}var l=document.getElementById('unicornPlaysLeft'),r=document.getElementById('unicornPlaysRight');if(l&&!l._a){l._a=true;animateCounter(l,0,47,1200,'×',0);}if(r&&!r._a){r._a=true;animateCounter(r,0,39,1200,'×',0);}},300);}
+    if(id==='sc-unicorn'){
+      [['unicornPct',12,0.4,2000,'%',1],['unicornPlaysLeft',0,47,1200,'×',0],['unicornPlaysRight',0,39,1200,'×',0]].forEach(function(c){
+        var el=document.getElementById(c[0]);
+        if(el&&!el._a){el._a=true;animateCounter(el,c[1],c[2],c[3],c[4],c[5],300);}
+      });
+    }
     if(id==='sc-prof'){applyBg('coverPhoto','rooftop');applyBg('avatarPhoto','avatar');}
     if(id==='sc-zara'){applyBg('zaraAvatar','g2_woman5');}
     if(id==='sc-party'){
@@ -4112,7 +4128,7 @@ buildMyMusic();
     <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:14px;padding:13px 14px;margin-bottom:9px;">
       <div style="font-size:10px;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;font-weight:600;margin-bottom:8px;">sonar noticed</div>
       <div style="font-size:12px;color:var(--ink2);line-height:1.65;margin-bottom:10px;">You and Zara are both near <span style="color:var(--ink);font-weight:600;">Elsewhere</span> tonight. You share 3 artists on tonight's lineup.</div>
-      <button class="wave-btn" onclick="this.innerHTML='<span style='font-size:16px;'>✓</span><span style='font-size:13px;font-weight:600;color:var(--green);'>wave sent!</span>';this.style.borderColor='var(--green)';">
+      <button class="wave-btn" onclick="zaraWave(this)">
         <span style="font-size:18px;">👋</span>
         <div style="text-align:left;">
           <div style="font-size:13px;font-weight:700;color:var(--ink);">wave at Zara</div>
@@ -4853,19 +4869,19 @@ buildMyMusic();
 
     <!-- The stat — the cinematic moment -->
     <div style="background:rgba(184,137,42,.08);border:1px solid rgba(184,137,42,.25);border-radius:20px;padding:20px 24px;margin-bottom:28px;">
-      <div style="font-family:'Instrument Serif',serif;font-size:52px;font-weight:400;color:var(--gold);line-height:1;">0.4%</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:52px;font-weight:400;color:var(--gold);line-height:1;" id="unicornPct">0.4%</div>
       <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:6px;line-height:1.6;">of all listeners worldwide have played this track.<br>You and Zara are both among them.</div>
     </div>
 
     <!-- Play counts -->
     <div style="display:flex;justify-content:center;gap:32px;margin-bottom:32px;">
       <div style="text-align:center;">
-        <div style="font-family:'Instrument Serif',serif;font-size:28px;color:white;">47×</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:28px;color:white;" id="unicornPlaysLeft">47×</div>
         <div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:3px;">your plays</div>
       </div>
       <div style="width:1px;background:rgba(255,255,255,.1);"></div>
       <div style="text-align:center;">
-        <div style="font-family:'Instrument Serif',serif;font-size:28px;color:white;">39×</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:28px;color:white;" id="unicornPlaysRight">39×</div>
         <div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:3px;">Zara's plays</div>
       </div>
     </div>
