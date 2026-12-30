@@ -250,7 +250,7 @@ function hold(card) {
     if (high && (dy < -100 || (dy < -30 && vy < -700))) return leave('unknown', 0, -720);
     if (!right && !high && (dx < -95 || (dx < -30 && vx < -700))) return leave('no', -520, 0);
     // The card holds on to the pointer, so a plain tap on the photo credit opens it from here.
-    if (from.credit && Math.hypot(dx, dy) < 6) window.open(from.credit.href, '_blank', 'noopener');
+    if (from.credit && Math.hypot(dx, dy) < 6) from.credit.click();
     settle();
   };
   card.onpointercancel = settle;
