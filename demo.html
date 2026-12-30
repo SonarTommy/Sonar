@@ -80,6 +80,7 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
 .ptabs{display:flex;border-bottom:1px solid var(--bdr);overflow-x:auto;scrollbar-width:none;background:var(--surf);flex-shrink:0;position:sticky;top:0;z-index:10;}
 .ptabs::-webkit-scrollbar{display:none;}
 .pt{font-size:12px;font-weight:600;color:var(--ink3);padding:11px 14px 10px;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;transition:all .15s;flex-shrink:0;}
+@media (max-width: 340px){.pt{padding-left:9px;padding-right:9px;}}
 .pt.on{color:var(--gold);border-bottom-color:var(--gold);}
 .pp{display:none;padding:16px 18px 36px;}
 .pp.on{display:block;}
@@ -1002,6 +1003,7 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
   <div class="ptabs" id="ptabs">
     <div class="pt on" data-panel="tp-posts">posts</div>
     <div class="pt" data-panel="tp-music">music</div>
+    <div class="pt" data-panel="tp-events">events</div>
     <div class="pt" data-panel="tp-stats">analytics</div>
     <div class="pt" data-panel="tp-feed">feed</div>
   </div>
@@ -2050,10 +2052,10 @@ var tabMap={tp:'sc-prof',td:'sc-disc',tm:'sc-map',ts:'sc-sonic',tms:'sc-msgs'};
 // Splash stays until user taps a login button
 
 // ── INNER PROFILE TABS ──
-document.querySelectorAll('.pt').forEach(function(tab){
+document.querySelectorAll('#ptabs .pt').forEach(function(tab){
   tab.addEventListener('click',function(){
-    document.querySelectorAll('.pt').forEach(function(t){t.classList.remove('on');});
-    document.querySelectorAll('.pp').forEach(function(p){p.classList.remove('on');});
+    document.querySelectorAll('#ptabs .pt').forEach(function(t){t.classList.remove('on');});
+    document.querySelectorAll('#sc-prof .pp').forEach(function(p){p.classList.remove('on');});
     this.classList.add('on');
     var panel=document.getElementById(this.dataset.panel);
     if(panel) panel.classList.add('on');
@@ -2142,7 +2144,7 @@ window.connectSC=function(btn){btn.textContent='connecting...';btn.style.opacity
 // ── EVENTS ──
 var events=[{hot:true,title:'Pawsa b2b Kettama',venue:'Avant Gardner · Brooklyn',date:'this Friday · 11pm',going:['Zara','Marcus'],price:'$45+',gc:'var(--green)'},{hot:false,title:'Drake — The Anita Tour',venue:'Madison Square Garden',date:demoDate(21).text+' · 8pm',going:['Leila'],price:'$145+',gc:'var(--gold)'},{hot:false,title:'Kiki Valjiic',venue:'Elsewhere · Bushwick',date:'next Friday · 10pm',going:['Zara','Marcus','Leila'],price:'$30+',gc:'var(--violet)'}];
 var evEl=document.getElementById('eventList');
-if(evEl){events.forEach(function(ev){var d=document.createElement('div');d.style.cssText='background:var(--surf);border:1px solid '+(ev.hot?'rgba(184,137,42,.3)':'var(--bdr)')+';border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:var(--sh-sm);';d.innerHTML='<div style="padding:14px 14px 10px;">'+(ev.hot?'<div style="font-size:10px;color:var(--gold);margin-bottom:4px;">your matches are going</div>':'')+'<div class="serif" style="font-size:15px;font-weight:700;color:var(--ink);">'+ev.title+'</div><div style="font-size:11px;color:var(--ink3);margin-top:2px;">'+ev.venue+' · '+ev.date+'</div><div style="display:flex;align-items:center;margin-top:8px;"><span style="font-size:11px;color:var(--ink3);">'+ev.going.join(', ')+' going</span><span style="margin-left:auto;font-size:12px;color:'+ev.gc+';font-weight:600;">'+ev.price+'</span></div></div><div style="border-top:1px solid var(--bdr);padding:10px 14px;display:flex;gap:8px;"><button class="btn pri" style="flex:1;height:36px;border-radius:10px;font-size:12px;" onclick="this.textContent=\'✓ going!\';this.style.background=\'var(--green)\'">I\'m going</button><button class="btn ghost" style="flex:1;height:36px;border-radius:10px;font-size:12px;">save</button></div>';evEl.appendChild(d);});}
+if(evEl){events.forEach(function(ev){var d=document.createElement('div');d.style.cssText='background:var(--surf);border:1px solid '+(ev.hot?'rgba(184,137,42,.3)':'var(--bdr)')+';border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:var(--sh-sm);';d.innerHTML='<div style="padding:14px 14px 10px;">'+(ev.hot?'<div style="font-size:10px;color:var(--gold);margin-bottom:4px;">your matches are going</div>':'')+'<div class="serif" style="font-size:15px;font-weight:700;color:var(--ink);">'+ev.title+'</div><div style="font-size:11px;color:var(--ink3);margin-top:2px;">'+ev.venue+' · '+ev.date+'</div><div style="display:flex;align-items:center;margin-top:8px;"><span style="font-size:11px;color:var(--ink3);">'+ev.going.join(', ')+' going</span><span style="margin-left:auto;font-size:12px;color:'+ev.gc+';font-weight:600;">'+ev.price+'</span></div></div><div style="border-top:1px solid var(--bdr);padding:10px 14px;display:flex;gap:8px;"><button class="btn pri" style="flex:1;height:36px;border-radius:10px;font-size:12px;" onclick="this.textContent=\'✓ going!\';this.style.background=\'var(--green)\'">I\'m going</button><button class="btn ghost" style="flex:1;height:36px;border-radius:10px;font-size:12px;" onclick="this.textContent=\'✓ saved\';this.style.color=\'var(--green)\'">save</button></div>';evEl.appendChild(d);});}
 
 // ── SHOWS ──
 var shows=[{on:demoDate(7),n:'Pawsa',v:'Avant Gardner, Brooklyn',going:14,upcoming:true},{on:demoDate(15),n:'Kettama',v:'Elsewhere, Bushwick',going:11,upcoming:true},{on:demoDate(29),n:'Kiki Valjiic',v:'Output, Brooklyn',going:6,upcoming:true},{on:demoDate(51),n:'Snow Strippers',v:'Baby\'s All Right',going:4,upcoming:true},{mo:'DEC',dy:'21',n:'Drake — It\'s All A Blur',v:'Madison Square Garden',y:'2024'},{mo:'SEP',dy:'28',n:'The Weeknd',v:'MetLife Stadium, NJ',y:'2024'},{mo:'JUL',dy:'19',n:'Pawsa b2b Somewhen',v:'Brooklyn Mirage',y:'2024'}];
