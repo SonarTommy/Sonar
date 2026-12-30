@@ -25,10 +25,11 @@ const PEOPLE = {
   ryan: { name: 'Ryan', city: 'New York', face: 'face-ryan.jpg', bio: 'Front left, near the speaker.', gift: ['Deftones|Cherry Waves', 'Louder than you think'], likes: pick([['Deftones', [0, 1, 2, 4]], ['Metallica', [0, 1, 5]], ['Black Sabbath', [0, 2, 4]], ['Radiohead', [0, 1, 4]], ['The Strokes', [0, 1]], ['Tame Impala', [0, 1]], ['Talking Heads', [0, 1]], ['The Beatles', [0, 1, 4]], ['Fleetwood Mac', [0, 1]], ['Kendrick Lamar', [0]], ['Aphex Twin', [2]]]) },
   amara: { name: 'Amara', city: 'New York', face: 'face-amara.jpg', bio: 'If there’s a bridge, I’m singing it.', gift: ['Kacey Musgraves|Rainbow', 'For a bad day'], likes: pick([['Taylor Swift', [0, 1, 2, 3]], ['Kacey Musgraves', [0, 1, 3]], ['Dolly Parton', [0, 1, 3]], ['Phoebe Bridgers', [0, 1]], ['Chappell Roan', [0, 1, 3]], ['Fleetwood Mac', [0, 1, 2]], ['Mitski', [0, 1]], ['Beyoncé', [0, 1]], ['NewJeans', [0, 1]], ['BTS', [0, 1]], ['Stevie Wonder', [0, 1]]]) },
 };
+for (const id in PEOPLE) PEOPLE[id].id = id;
 const FRIENDS = ['maya', 'jordan', 'sam'], OTHERS = ['zara', 'marcus', 'leila', 'ryan', 'amara'];
 
 // ── What the visitor has done ──────────────────────────────────
-const S = { answers: [], next: null, goal: FIRST, start: 0, rating: false, opener: 0, me: { name: '', bio: '', tags: [] }, note: '',
+const S = { answers: [], next: null, goal: FIRST, start: 0, rating: false, opener: 0, pair: {}, me: { name: '', bio: '', tags: [] }, note: '',
   swaps: FRIENDS.map((id, i) => ({ id: i, with: id, mine: false, song: PEOPLE[id].gift[0], note: PEOPLE[id].gift[1], reaction: null })), news: new Set(FRIENDS) };
 const isLove = v => v === 'like' || v >= LOVE;
 const loves = () => S.answers.filter(a => isLove(a.v)), ready = () => loves().length >= NEED;
@@ -67,32 +68,69 @@ function compare(person) {
   const found = songs.length + artists.length, share = 0.6 * songs.length / Math.max(NEED, mine.size) + 0.4 * artists.length / Math.max(NEED, Object.keys(A).length);
   const similarity = Math.round(100 * Math.sqrt(share) * found / (found + 1));
   const both = new Set(songs.map(s => s.name));
-  return { songs, similarity, artists: artists.map(name => ({ name, you: A[name].filter(s => !both.has(s)), them: B[name].filter(s => !both.has(s)).slice(0, 3) })).filter(a => a.you.length || a.them.length) };
+  // With no song in common, the poster is made from one song each person loves. Never a low-rated one.
+  const best = m => [...m.keys()].filter(id => !songs.length).sort((x, y) => num(m.get(y)) - num(m.get(x))).map(id => SONGS.get(id)).find(s => /^[\x20-\x7e]+$/.test(s.name));
+  return { songs, similarity, mash: [best(mine), best(person.likes)], artists: artists.map(name => ({ name, you: A[name].filter(s => !both.has(s)), them: B[name].filter(s => !both.has(s)).slice(0, 3) })).filter(a => a.you.length || a.them.length) };
 }
 const gave = v => v === 'like' ? 'liked it' : `gave it ${v}`;
 const scores = (s, name) => s.you === s.them ? `You both ${gave(s.you)}` : `You ${gave(s.you)}, ${name} ${gave(s.them)}`;
 
-// ── THE REVEAL ─────────────────────────────────────────────────
-// A plain version until Tommy picks a design. To replace it, change only this function: it gets a person and compare(person), and returns HTML.
+// ── The reveal: Two halves ─────────────────────────────────────
+// Each person holds half a poster. Slide them together to see the song. S.pair remembers which pair is showing and which are joined.
+const TEAR = Array.from({ length: 23 }, (_, i) => [50 + (i % 2 ? 1.7 : -1.7) + Math.sin(i * 2.1) * 0.7, i / 22 * 100].map(n => n.toFixed(2) + '%').join(' ')).join(',');
+const CLIP = { l: `polygon(0 0,${TEAR},0 100%)`, r: `polygon(100% 0,${TEAR},100% 100%)` };
+// A drawn singer, with one of three hairstyles.
+function singer(h, bg, ink, hot, skin) {
+  const hair = [`<g fill="${ink}"><circle cx="100" cy="52" r="42"/><circle cx="62" cy="70" r="30"/><circle cx="138" cy="70" r="30"/><circle cx="54" cy="104" r="24"/><circle cx="146" cy="104" r="24"/></g>`, `<path fill="${ink}" d="M48 160C36 60 58 22 100 22s64 38 52 138q-52 14-104 0Z"/>`, `<path fill="${ink}" d="M60 92C52 40 74 24 104 24s44 24 36 68Z"/>`][h];
+  const top = [`<path fill="${ink}" d="M64 84c8-26 64-30 72 0-20-14-52-14-72 0Z"/>`, `<path fill="${ink}" d="M64 96c2-34 40-42 72 0-6-46-66-54-72 0Z"/>`, `<path fill="${hot}" d="M50 72q50-24 100 0l-6 9q-44-16-88 0Z"/><path fill="${hot}" d="M62 66q2-46 38-46t38 46q-38-14-76 0Z"/>`][h];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${bg}"/>${hair}<path fill="${hot}" d="M12 200q8-40 66-46l22 12 22-12q58 6 66 46Z"/><path fill="${skin}" d="M84 130h32v26l-16 14-16-14Z"/><path fill="${ink}" opacity=".25" d="M84 138q16 14 32 0v8q-16 14-32 0Z"/><path fill="${skin}" d="M64 86c0-26 16-36 36-36s36 10 36 36c0 34-18 58-36 58s-36-24-36-58Z"/>${top}<g fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"><path d="M75 96q8 7 16 0M109 96q8 7 16 0M100 98l-4 14h7"/></g><ellipse cx="101" cy="126" rx="9" ry="6.5" fill="${ink}"/><g transform="rotate(24 124 146)"><rect x="118" y="142" width="12" height="52" rx="5" fill="${ink}"/><circle cx="124" cy="138" r="14" fill="${ink}"/><path d="M112 134h24M111 141h26" stroke="${bg}" stroke-width="2"/></g></svg>`;
+}
+const hairOf = name => [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 3;
+// Breaks a title into at most four lines, keeping short words together.
+function lines(title) {
+  let out = title.replace(/\s*\(.*\)$/, '').split(/\s+/);
+  const limit = Math.max(6, ...out.map(w => w.length));
+  for (let max = limit; out.length > 4 || max === limit; max += 2) { const next = []; for (const w of out) { const l = next.length - 1; if (l >= 0 && (next[l] + ' ' + w).length <= max) next[l] += ' ' + w; else next.push(w); } out = next; if (out.length <= 4) break; }
+  return out;
+}
+const half = (t, side) => { const L = side === 'l'; return `<div class="half ${side}"><div style="clip-path:${CLIP[side]}"><div class="post ${side}">${L ? singer(t.h1, '#1c2a94', '#0c1454', '#ff7fae', '#ffb7d0') : singer(t.h2, '#ffd640', '#1c2a94', '#f2452f', '#fff')}<div class="ti">${t.lines.map(x => `<i style="font-size:${Math.min(27, 90 / (x.length * 0.82)).toFixed(1)}cqw">${esc(x)}</i>`).join('')}</div><div class="by">${esc(t.by)}</div></div></div></div>`; };
+const pairOf = id => (S.pair[id] ||= { at: 0, joined: new Set() });
+
+// Gets a person and compare(person), and returns the reveal's HTML. slide() makes the halves move.
 function revealView(p, r) {
-  const [first, ...more] = r.songs, title = r.songs.length >= 4 ? ['Same wavelength.', 'A lot of what you love, you both love.'] : first ? ['Common ground.', 'You both picked this out of everything.'] : r.artists.length ? ['Same artists, different songs.', 'You go to the same places and come back with different favorites.'] : ['Different worlds.', 'Nothing in common yet, which makes this a good time to swap a song.'];
-  if (more.length && r.songs.length < 4) title[1] = 'These made it onto both of your lists.';
-  let n = 0; const step = html => html ? `<section class="step" style="animation-delay:${(n++ * 0.35).toFixed(2)}s">${html}</section>` : '';
-  return step(`<h1 style="font-size:46px;margin-top:12px">${title[0]}</h1><p class="mute" style="margin-top:8px">${title[1]}</p>`)
-    + step(first && `<div class="card hot" style="margin-top:22px;padding:24px 20px"><p class="mute">You both love</p><h1 style="margin:6px 0 4px">${esc(first.name)}</h1><p class="mute" style="font-size:18px">${esc(first.artist)}</p><p class="gold" style="margin-top:12px">${scores(first, p.name)}</p></div>`)
-    + step(more.length && `<h2 style="margin-top:28px">Also on both lists</h2>${more.map(s => `<div class="item"><p>${esc(s.name)}</p><p class="mute">${esc(s.artist)} · ${scores(s, p.name)}</p></div>`).join('')}`)
-    + step(r.artists.length && `<h2 style="margin-top:28px">Artists you share</h2>${r.artists.slice(0, 6).map(a => `<div class="item"><p>${esc(a.name)}</p>${a.you.length ? `<p class="mute">You: ${esc(a.you.join(', '))}</p>` : ''}${a.them.length ? `<p class="mute">${p.name}: ${esc(a.them.join(', '))}</p>` : ''}</div>`).join('')}`)
-    + step(`<p class="mute" style="margin-top:20px">Musical similarity: ${r.similarity}%. It measures how much your picks overlap, and nothing else about you two.</p>`);
+  const st = pairOf(p.id); if (st.at >= r.songs.length) st.at = 0;
+  const s = r.songs[st.at], on = st.joined.has(s ? s.id : 'mash'), last = t => t.split(' ').pop(), [a, b] = r.mash;
+  const t = s ? { h1: hairOf(s.artist), h2: hairOf(s.artist), lines: lines(s.name), by: s.artist } : a && b && { h1: hairOf(a.artist), h2: (hairOf(a.artist) + 1) % 3, lines: [...lines(a.name).slice(0, 2), last(b.name.replace(/\s*\(.*\)$/, ''))], by: `${a.artist} × ${b.artist}` };
+  const more = r.songs.length - 1;
+  const head = !on ? (s ? [`${p.name}’s half is here`, 'Slide it in.'] : ['No match yet', 'Slide them together anyway.']) : s ? ['You both love this', `${s.name} by ${s.artist}. ${scores(s, p.name)}.`] : ['You just made a band', `Half your ${a.name}, half ${p.name}’s ${b.name}.`];
+  return `<h1 class="big" id="head">${esc(head[0])}</h1><p style="margin-top:6px">${esc(head[1])}</p>
+    ${t ? `<div class="table${on ? ' done' : ''}" id="table" data-key="${esc(s ? s.id : 'mash')}">${half(t, 'l')}${half(t, 'r')}</div>` : ''}
+    ${!on ? btn('join', 'Or tap to join them') : more > 0 ? btn('pair', `Next pair (${more} more)`, 'go', p.id) : ''}
+    ${on && r.artists.length ? `<h2 style="margin-top:28px">Artists you share</h2>${r.artists.slice(0, 5).map(x => `<div class="item"><p>${esc(x.name)}</p>${x.you.length ? `<p class="mute">You: ${esc(x.you.join(', '))}</p>` : ''}${x.them.length ? `<p class="mute">${p.name}: ${esc(x.them.join(', '))}</p>` : ''}</div>`).join('')}` : ''}
+    ${on ? `<p class="mute" style="margin-top:18px">Musical similarity: ${r.similarity}%. It measures how much your picks overlap, and nothing else about you two.</p>` : ''}`;
+}
+let join = () => {};
+function slide(table) {
+  const l = table.querySelector('.half.l'), r = table.querySelector('.half.r'), id = cur.arg; let x = 62, y = 32, from = null, done = false;
+  const put = () => { const k = done ? 0 : Math.min(1, Math.hypot(x, y) / 75); l.style.transform = `translateX(${-20 * k}px) rotate(${-4 * k}deg)`; r.style.transform = done ? '' : `translate(${x}px,${y}px) rotate(${7 * k}deg)`; };
+  put();
+  join = () => {
+    if (done) return; done = true; table.classList.remove('drag'); put(); if (navigator.vibrate) navigator.vibrate(20);
+    setTimeout(() => { if (!table.isConnected) return; pairOf(id).joined.add(table.dataset.key); render(true); $('#table').classList.add('pop'); say($('#head').textContent + '. ' + $('#head').nextElementSibling.textContent); }, 330);
+  };
+  table.onpointerdown = e => { if (done || !e.isPrimary) return; from = [e.clientX - x, e.clientY - y]; table.setPointerCapture(e.pointerId); table.classList.add('drag'); };
+  table.onpointermove = e => { if (!from || done) return; x = Math.max(-10, Math.min(90, e.clientX - from[0])); y = Math.max(-60, Math.min(70, e.clientY - from[1])); put(); if (Math.hypot(x, y) < 14) join(); };
+  table.onpointerup = table.onpointercancel = () => { from = null; table.classList.remove('drag'); if (!done && Math.hypot(x, y) < 38) join(); };
 }
 
 // ── Screens ────────────────────────────────────────────────────
 const btn = (act, text, kind = '', arg = '') => `<button class="btn ${kind}" data-act="${act}" data-arg="${esc(arg)}">${text}</button>`;
 const link = (act, text, arg = '') => `<button class="link" data-act="${act}" data-arg="${esc(arg)}">${text}</button>`;
 const back = '<button class="link back" data-act="back">← Back</button>';
-const face = p => p.face ? `<img class="face" src="${p.face}" alt="">` : `<span class="face" aria-hidden="true" style="display:grid;place-items:center;font:italic 30px var(--serif);background:${TINTS[p.name.length % 8]}">${p.name[0]}</span>`;
+const face = p => p.face ? `<img class="face" src="${p.face}" alt="">` : `<span class="face" aria-hidden="true" style="display:grid;place-items:center;font:italic 30px var(--serif);color:#fafaf7;background:${TINTS[p.name.length % 8]}">${p.name[0]}</span>`;
 const REACT = [['repeat', 'On repeat'], ['like', 'I like it'], ['knew', 'Already loved it'], ['no', 'Not for me']];
 const OPENERS = ['I bet we’re musical twins.', 'I bet we have nothing in common.', 'Let’s find our rarest song in common.'];
-const headline = p => { const s = compare(p).songs[0]; return s ? `You both love ${s.name}` : 'See what you share'; };
+const headline = p => pairOf(p.id).joined.size ? 'See what you share' : `${p.name}’s half is waiting`; // the song itself stays a surprise
 
 const SCREENS = {
   welcome: () => `<p class="logo">Sonar</p><div class="mid"><h1 style="font-size:56px;line-height:1">Find the songs you both love.</h1><p class="mute" style="font-size:17px;margin-top:16px">Swipe through music, compare with a friend, and see what you share.</p></div>
@@ -123,7 +161,7 @@ const SCREENS = {
 
   friends: () => `<h1>${S.me.name ? `Hi, ${esc(S.me.name)}` : 'Friends'}</h1>
     ${ready() ? '<p class="mute" style="margin:8px 0 20px">See what you share, then swap a song.</p>' : `<div class="card" style="margin:18px 0 26px"><h2>Pick some music first</h2><p class="mute" style="margin:6px 0 16px">Love ${NEED - loves().length} more songs and you can compare.</p>${btn('tab', 'Swipe songs', 'go', 'deck')}</div>`}
-    ${FRIENDS.map(id => { const p = PEOPLE[id], w = S.swaps.filter(x => x.with === id), wait = w.some(x => !x.mine && !x.reaction), hot = S.news.has(id); return `<button class="card tap row" style="margin-bottom:10px" data-act="person" data-arg="${id}">${face(p)}<span class="grow"><span class="row" style="gap:8px"><h2>${p.name}</h2><span class="tag">sample</span></span><span class="mute${hot ? ' gold' : ''}" style="display:block${hot ? ';color:var(--gold)' : ''}">${hot && !wait ? 'Reacted to your song' : wait ? 'Sent you a song' : ready() ? esc(headline(p)) : 'Waiting for your picks'}</span></span>${hot ? '<span class="dot"></span>' : ''}</button>`; }).join('')}
+    ${FRIENDS.map(id => { const p = PEOPLE[id], w = S.swaps.filter(x => x.with === id), wait = w.some(x => !x.mine && !x.reaction), hot = S.news.has(id); return `<button class="card tap row" style="margin-bottom:10px" data-act="person" data-arg="${id}">${face(p)}<span class="grow"><span class="row" style="gap:8px"><h2>${p.name}</h2><span class="tag">sample</span></span><span class="mute${hot ? ' gold' : ''}" style="display:block${hot ? ';color:var(--gold)' : ''}">${hot && !wait ? 'Rated your song' : wait ? 'Sent you a song' : ready() ? esc(headline(p)) : 'Waiting for your picks'}</span></span>${hot ? '<span class="dot"></span>' : ''}</button>`; }).join('')}
     <div style="height:8px"></div>${btn('go', 'Invite a friend', ready() ? 'go' : '', 'invite')}`,
 
   invite: () => `${back}<h1>Pick an opener</h1><div class="chips" style="margin-top:16px">${OPENERS.map((o, i) => `<button class="chip" data-act="opener" data-arg="${i}" aria-pressed="${i === S.opener}">${o}</button>`).join('')}</div>
@@ -140,7 +178,7 @@ const SCREENS = {
       <h2 style="margin:30px 0 4px">${p.friend || list.length ? 'Songs between you' : `Say hi with a song`}</h2>${p.friend || list.length ? '' : `<p class="mute">No opening line needed. Send ${p.name} something you love.</p>`}
       ${ready() ? `<div style="height:12px"></div>${btn('go', `Send ${p.name} a song`, 'go', 'swap:' + id)}` : ''}
       ${list.map(x => { const s = SONGS.get(x.song), q = encodeURIComponent(s.name + ' ' + s.artist); return `<div class="card${!x.mine && !x.reaction ? ' hot' : ''}" style="margin-top:12px"><p class="mute">${x.mine ? `You sent ${p.name}` : `${p.name} sent you`}</p><h2 style="margin-top:3px">${esc(s.name)}</h2><p class="mute">${esc(s.artist)}</p>${x.note ? `<p style="margin-top:10px">“${esc(x.note)}”</p>` : ''}
-        ${x.mine ? `<p class="mute"${x.reaction ? ' style="color:var(--gold);margin-top:12px"' : ' style="margin-top:12px"'}>${x.reaction ? `${p.name} ${x.reaction === 'repeat' ? 'has it on repeat' : 'likes it'}` : `Waiting to hear what ${p.name} thinks`}</p>`
+        ${x.mine ? `<p class="mute"${x.reaction ? ' style="color:var(--gold);font-weight:600;margin-top:12px"' : ' style="margin-top:12px"'}>${x.reaction ? `${p.name} gave it ${x.reaction}` : `Waiting to hear what ${p.name} thinks`}</p>`
           : `<div class="chips" style="margin-top:14px"><a class="chip" style="text-decoration:none;color:inherit" href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a><a class="chip" style="text-decoration:none;color:inherit" href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify</a></div><p class="mute" style="margin:14px 0 8px">${x.reaction ? 'You said' : `Give it a listen, then tell ${p.name}`}</p><div class="chips">${REACT.map(([k, t]) => `<button class="chip" data-act="react" data-arg="${x.id}:${k}" aria-pressed="${x.reaction === k}">${t}</button>`).join('')}</div>`}</div>`; }).join('')}`;
   },
 
@@ -152,7 +190,7 @@ const SCREENS = {
   },
 
   discover: () => `<h1>New people</h1><p class="mute" style="margin:8px 0 14px">People you don’t know yet, who love what you love.</p><p style="margin-bottom:18px"><span class="tag" style="color:var(--lilac)">Preview: opens after friends</span></p>
-    ${ready() ? OTHERS.map(id => ({ id, p: PEOPLE[id], r: compare(PEOPLE[id]) })).sort((x, y) => y.r.similarity - x.r.similarity).map(({ id, p, r }) => `<button class="card tap row" style="margin-bottom:10px;align-items:flex-start" data-act="person" data-arg="${id}">${face(p)}<span class="grow"><span class="row" style="gap:8px"><h2>${p.name}</h2><span class="tag">sample</span></span><span style="display:block">${r.songs[0] ? `You both love ${esc(r.songs[0].name)}` : r.artists[0] ? `You both listen to ${esc(r.artists[0].name)}` : 'Different worlds, so far'}</span><span class="mute" style="display:block">Musical similarity ${r.similarity}%</span></span></button>`).join('')
+    ${ready() ? OTHERS.map(id => ({ id, p: PEOPLE[id], r: compare(PEOPLE[id]) })).sort((x, y) => y.r.similarity - x.r.similarity).map(({ id, p, r }) => `<button class="card tap row" style="margin-bottom:10px;align-items:flex-start" data-act="person" data-arg="${id}">${face(p)}<span class="grow"><span class="row" style="gap:8px"><h2>${p.name}</h2><span class="tag">sample</span></span><span style="display:block">${r.songs.length ? `${r.songs.length} ${r.songs.length === 1 ? 'song' : 'songs'} you both love` : r.artists.length ? `You both listen to ${esc(r.artists[0].name)}` : 'Different worlds, so far'}</span><span class="mute" style="display:block">Musical similarity ${r.similarity}%</span></span></button>`).join('')
       : `<div class="card"><h2>Pick some music first</h2><p class="mute" style="margin:6px 0 16px">Love ${NEED - loves().length} more songs to see who shares them.</p>${btn('tab', 'Swipe songs', 'go', 'deck')}</div>`}`,
 
   you() {
@@ -189,8 +227,9 @@ const tabOf = () => ({ invite: 'friends', edit: 'you', history: 'you' })[cur.v] 
 function drawNav() { nav.hidden = cur.v === 'welcome'; nav.innerHTML = TABS.map(([v, t, d]) => `<button data-act="tab" data-arg="${v}"${tabOf() === v ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}${v === 'friends' && S.news.size && ready() ? '<span class="dot"></span>' : ''}</button>`).join(''); }
 function render(keep) {
   const y = view.scrollTop; view.innerHTML = SCREENS[cur.v](cur.arg); view.className = cur.v === 'deck' && $('#song') ? 'fixed' : '';
-  if (keep) { view.scrollTop = y; view.querySelectorAll('.step').forEach(e => e.classList.remove('step')); } else view.scrollTop = 0;
-  if ($('#song')) hold($('#song')); drawNav();
+  if (keep) { view.scrollTop = y; } else view.scrollTop = 0;
+  if ($('#song')) hold($('#song')); if ($('#table:not(.done)')) slide($('#table'));
+  $('.phone').classList.toggle('halves', cur.v === 'person' || cur.v === 'swap'); drawNav();
 }
 function open(v, arg = '') { if (ALONE) { cur = { v, arg }; history.pushState(cur, ''); } else { stack.push(cur); cur = { v, arg }; } arrive(); }
 function arrive() { if (cur.v === 'person') S.news.delete(cur.arg); render(); const h = view.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
@@ -205,6 +244,7 @@ const ACT = {
   answer: v => answer(/^\d+$/.test(v) ? +v : v), rating: () => { S.rating = !S.rating; render(); ($('.nums button') || $('[data-act=rating]')).focus(); },
   undo: () => { const a = S.answers.pop(); if (a) { S.next = { ...SONGS.get(a.id), why: '' }; if (S.answers.length < S.start) S.start = S.answers.length; render(); } },
   more: () => { S.start = S.answers.length; S.goal = MORE; render(); },
+  join: () => join(), pair: id => { const st = pairOf(id), n = compare(PEOPLE[id]).songs.length; st.at = (st.at + 1) % n; render(); $('#head').tabIndex = -1; $('#head').focus({ preventScroll: true }); },
   opener: i => { S.opener = +i; render(true); $(`[data-act=opener][data-arg="${i}"]`).focus(); },
   react: a => { const [id, k] = a.split(':'); S.swaps.find(x => x.id === +id).reaction = k; render(true); $(`[data-arg="${a}"]`).focus(); },
   send: a => {
@@ -214,7 +254,7 @@ const ACT = {
     say(`Sent to ${p.name}`);
     // Sample people answer after a few seconds, to show what a reply feels like.
     setTimeout(() => {
-      x.reaction = x.id % 2 ? 'repeat' : 'like'; say(`${p.name} reacted to your song`);
+      x.reaction = x.id % 2 ? 9 : 8; say(`${p.name} rated your song`);
       if (!p.friend && !S.swaps.some(y => y.with === id && !y.mine)) S.swaps.push({ id: S.swaps.length, with: id, mine: false, song: p.gift[0], note: p.gift[1], reaction: null });
       if (cur.v === 'person' && cur.arg === id) render(true); else { if (p.friend) S.news.add(id); drawNav(); if (cur.v === 'friends') render(true); }
     }, 4000);

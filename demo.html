@@ -9,7 +9,7 @@
 <title>Sonar demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080810;--up:#13131f;--up2:#1c1c2c;--ink:#fafaf7;--mute:#aeadb9;--gold:#d3a946;--on-gold:#14110a;--lilac:#a596ff;--line:#2a2a3c;--serif:'Instrument Serif',Georgia,serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -92,8 +92,26 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 11px);width:8px;height:8px}
 .foot{display:flex;justify-content:space-between;align-items:center;min-height:46px;gap:12px}
 .hint{text-align:center;margin-top:9px;font-size:14px}
 
-.step{animation:in .45s both}
-@keyframes in{from{opacity:0;transform:translateY(14px)}}
+/* the Two halves reveal */
+.halves{--bg:#ffb7d0;--up:#ffd3e2;--up2:#ffc6da;--ink:#1c2a94;--mute:#39459f;--gold:#1c2a94;--on-gold:#fff;--line:#d98fb0;color:var(--ink);color-scheme:light}
+.halves .btn:not(.go){border:2px solid var(--ink);background:none}
+.halves h1,.halves h2{font-family:'Bowlby One',Impact,sans-serif}
+.halves h2{font-size:20px}
+.halves h1{font-size:27px;line-height:1.15}
+.halves .big{margin-top:18px}
+.table{position:relative;width:min(62%,226px,calc((100dvh - 400px)*.66));min-width:150px;aspect-ratio:2/3;margin:22px auto 46px;touch-action:none;cursor:grab}
+.table.done{touch-action:auto;cursor:default;margin-bottom:20px}
+.half{position:absolute;inset:0;transition:transform .33s cubic-bezier(.2,1.5,.4,1)}
+.table.drag .half{transition:none}
+.half>div{position:absolute;inset:0}
+.post{position:absolute;inset:0;container-type:inline-size;overflow:hidden}
+.post.l{background:#1c2a94;color:#fff}.post.r{background:#ffd640;color:#1c2a94}
+.post svg{position:absolute;left:11cqw;top:3cqw;width:78cqw;height:78cqw}
+.post .ti{position:absolute;left:0;right:0;bottom:15cqw;text-align:center;font-family:'Bowlby One',Impact,sans-serif;line-height:.96;text-transform:uppercase;white-space:nowrap}
+.post .ti i{display:block;font-style:normal}
+.post .by{position:absolute;left:4cqw;right:4cqw;bottom:4.6cqw;text-align:center;font-weight:600;font-size:5.6cqw;line-height:1.2}
+.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.94)}45%{transform:scale(1.07)}}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:var(--up2)}
 .taste{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
