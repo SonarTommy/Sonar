@@ -40,6 +40,22 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
 .scr.on{display:flex;}
 /* sc-splash hosts the four onboarding panels. On short viewports (iOS Safari w/ URL bar, ~700px) the inline min-height:820px used to overflow the phone frame and the bottom buttons got clipped with no way to scroll. Clamp to viewport + enable internal scroll on mobile. */
 @media (max-width: 420px){#sc-splash.on{min-height:100dvh !important;max-height:100dvh;overflow-y:auto;}}
+/* Real Spotify results in onboarding */
+.sp-center{text-align:center;}
+.sp-title{font-family:'Instrument Serif',serif;font-size:32px;font-weight:700;color:white;line-height:1.1;margin-bottom:6px;}
+.sp-lede{font-size:13px;color:rgba(255,255,255,.65);line-height:1.55;margin-bottom:14px;}
+.sp-from{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.75);}
+.sp-head{font-size:11px;color:#D9AE55;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;margin:20px 0 6px;}
+.sp-row{display:flex;align-items:center;gap:12px;padding:6px 0;min-height:44px;text-decoration:none;}
+.sp-art{width:44px;height:44px;border-radius:4px;object-fit:contain;background:rgba(255,255,255,.08);flex-shrink:0;}
+.sp-text{min-width:0;overflow-wrap:anywhere;}
+.sp-name{font-size:14px;color:white;font-weight:600;line-height:1.35;}
+.sp-sub{font-size:12px;color:rgba(255,255,255,.6);line-height:1.4;}
+.sp-note,.sp-small{font-size:12px;color:rgba(255,255,255,.6);line-height:1.5;}
+.sp-small{text-align:center;}
+.sp-small a{color:white;}
+.sp-main{width:100%;height:52px;background:var(--gold);border:none;border-radius:15px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#1A1A2E;cursor:pointer;margin:22px 0 10px;}
+.sp-link{display:block;width:100%;min-height:44px;background:none;border:none;font-family:'Inter',sans-serif;font-size:13px;color:rgba(255,255,255,.75);text-decoration:underline;cursor:pointer;margin-top:6px;}
 .body{flex:1;overflow-y:auto;overflow-x:hidden;}
 .body::-webkit-scrollbar{display:none;}
 .sbar{display:flex;justify-content:space-between;padding:14px 22px 0;font-size:11px;color:var(--ink3);flex-shrink:0;}
@@ -468,8 +484,8 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
       </div>
     </div>
 
-    <!-- Spotify -->
-    <button onclick="obNext('ob-spotify')" style="width:100%;height:52px;background:#1DB954;border:none;border-radius:15px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;animation:slideUp .6s ease both 1.2s;">
+    <!-- Spotify — real sign-in when spotify-config.js has a Client ID, scripted otherwise -->
+    <button onclick="connectSpotify()" style="width:100%;height:52px;background:#1DB954;border:none;border-radius:15px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;animation:slideUp .6s ease both 1.2s;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
       continue with Spotify
     </button>
@@ -593,6 +609,34 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
 
     <!-- ROLLING LOG — 2026-ish "AI at work" live findings -->
     <div id="ob-steps" style="height:62px;overflow:hidden;position:relative;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);text-align:left;padding:4px 2px;"></div>
+  </div>
+
+  <!-- STEP 2, REAL VERSION: the person's own Spotify listening (filled in by spotify.js) -->
+  <div id="ob-spotify-real" style="display:none;position:relative;z-index:1;width:100%;padding:0 24px;">
+    <div id="sp-loading" class="sp-center" role="status">
+      <div class="sp-title">reading your sound</div>
+      <div class="sp-lede">asking Spotify for your top artists, top tracks and recent plays...</div>
+    </div>
+    <div id="sp-results" style="display:none;">
+      <div class="sp-center">
+        <div class="sp-title">this is you</div>
+        <div class="sp-lede">your own listening over about the last 6 months</div>
+        <div class="sp-from"><svg width="21" height="21" viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>from Spotify · tap anything to open it there</div>
+      </div>
+      <div class="sp-head">top artists</div><div id="sp-artists"></div>
+      <div class="sp-head">top tracks</div><div id="sp-tracks"></div>
+      <div class="sp-head">recently played</div><div id="sp-recent"></div>
+      <button class="sp-main" onclick="obNext('ob-perms')">continue</button>
+      <div class="sp-small">from here on, the demo uses a sample profile, not your data.</div>
+      <button class="sp-link" onclick="disconnectSpotify()">disconnect Spotify</button>
+      <div class="sp-small">this page forgets your data when you close it. to withdraw Sonar's access too, use <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener">your Spotify account</a>.</div>
+    </div>
+    <div id="sp-error" class="sp-center" style="display:none;" role="alert">
+      <div class="sp-title">not connected</div>
+      <div id="sp-error-text" class="sp-lede"></div>
+      <button class="sp-main" onclick="connectSpotify()">try again</button>
+      <button class="sp-link" onclick="playSpotifySample()">play the sample version</button>
+    </div>
   </div>
 
   <!-- STEP 3: PERMISSIONS — living interface, ambient sonar, breathing cards -->
@@ -2272,15 +2316,15 @@ window.enterApp=function(){ dismissWelcome(); };
 window.resetOnboardingPanels=function(){
   var logo=document.getElementById('ob-logo');
   if(logo) logo.style.display='flex';
-  ['ob-spotify','ob-perms','ob-building'].forEach(function(id){
+  ['ob-spotify','ob-spotify-real','ob-perms','ob-building'].forEach(function(id){
     var el=document.getElementById(id); if(el) el.style.display='none';
   });
 };
 window.obNext=function(targetId){
-  // Hide all four panels, then show target. ob-logo is the exception: it
+  // Hide every panel, then show target. ob-logo is the exception: it
   // uses flex-column centering, so when it becomes the target we restore
   // display:flex rather than display:block.
-  ['ob-logo','ob-spotify','ob-perms','ob-building'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});
+  ['ob-logo','ob-spotify','ob-spotify-real','ob-perms','ob-building'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});
   var t=document.getElementById(targetId);
   if(t) t.style.display = (targetId==='ob-logo') ? 'flex' : 'block';
   if(targetId==='ob-spotify')runSpotifyConnect();
@@ -3933,6 +3977,8 @@ buildMyMusic();
 
 
 </script>
+<script src="./spotify-config.js"></script>
+<script src="./spotify.js"></script>
 <script>
 
 (function(){
