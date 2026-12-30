@@ -131,8 +131,18 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
 .tap-ripple::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.04);opacity:0;border-radius:inherit;transition:opacity .15s;}
 .tap-ripple:active::after{opacity:1;}
 /* ── EDIT PROFILE ── */
-.edit-field{border:none;background:transparent;font-family:inherit;font-size:inherit;color:inherit;width:100%;outline:none;}
-.edit-mode .edit-field{background:var(--surf2);border:1.5px solid var(--gold);border-radius:10px;padding:6px 10px;}
+#editSheet{position:fixed;inset:auto 0 0;margin:0 auto;border:none;width:390px;max-width:100%;max-height:86%;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;padding:20px 22px 0;overflow-y:auto;}
+#editSheet::backdrop{background:rgba(0,0,0,.5);}
+#editSheet h2{font-size:24px;font-weight:700;margin-bottom:18px;outline:none;}
+#editSheet label,.edit-label{display:flex;justify-content:space-between;font-size:10px;color:var(--ink2);letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:8px;}
+/* 16px stops iOS zooming in when a field is tapped */
+.edit-field{display:block;width:100%;min-width:0;background:var(--surf);border:1.5px solid var(--bdr);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);outline:none;resize:none;}
+.edit-field:focus{border-color:var(--gold);}
+.edit-error{font-size:12px;color:var(--red);min-height:18px;padding:4px 0 8px;}
+.edit-chip{font-family:inherit;cursor:pointer;min-height:32px;max-width:100%;overflow-wrap:anywhere;text-align:left;}
+.edit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(22px,env(safe-area-inset-bottom));}
+#profTags .chip{max-width:100%;overflow-wrap:anywhere;}
+#profBio:empty{display:none;}
 /* ── WELCOME SCREEN ── */
 #sc-welcome{background:var(--ink);}
 /* ── NOTIFICATION DOT ── */
@@ -349,7 +359,7 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
       <div style="display:flex;align-items:flex-end;gap:2.5px;height:26px;padding-bottom:2px;"><div class="npb" style="height:9px;width:3px;"></div><div class="npb" style="height:16px;width:3px;"></div><div class="npb" style="height:12px;width:3px;"></div><div class="npb" style="height:22px;width:3px;"></div><div class="npb" style="height:14px;width:3px;"></div></div>
     </div>
     <div style="font-size:9px;color:rgba(184,137,42,.65);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:10px;">welcome to sonar</div>
-    <div class="serif" style="font-size:38px;font-weight:700;color:white;line-height:1.1;margin-bottom:8px;">hey, Tommy.</div>
+    <div class="serif" style="font-size:38px;font-weight:700;color:white;line-height:1.1;margin-bottom:8px;">hey, <span data-profile-name>Tommy</span>.</div>
     <div style="font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;margin-bottom:28px;">22 people nearby share your sound.<br>sonar found them while you weren't looking.</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;text-align:left;">
       <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 15px;display:flex;align-items:center;gap:12px;">
@@ -919,12 +929,12 @@ html,body{background:#E2DDD4;font-family:'Inter',sans-serif;color:var(--ink);min
   <!-- INFO -->
   <div style="padding:46px 18px 0;">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-      <div><div class="serif" style="font-size:26px;font-weight:700;color:var(--ink);">Tommy</div><div style="font-size:12px;color:var(--ink3);margin-top:2px;">@tommy · New York, NY</div></div>
-      <button class="btn ghost" style="width:auto;height:34px;padding:0 14px;font-size:12px;">edit</button>
+      <div style="min-width:0;overflow-wrap:anywhere;"><div class="serif" id="profName" data-profile-name style="font-size:26px;font-weight:700;color:var(--ink);">Tommy</div><div style="font-size:12px;color:var(--ink3);margin-top:2px;">@tommy · New York, NY</div></div>
+      <button class="btn ghost" onclick="openEditProfile()" aria-label="edit profile" style="width:auto;height:34px;padding:0 14px;margin-left:12px;flex-shrink:0;font-size:12px;">edit</button>
     </div>
-    <div style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:12px;">nyc. gym. late nights. drake when i need it. pawsa &amp; kettama on the weekends. kiki valjiic when the night gets serious.</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
-      <span class="chip g">Night Architect</span><span class="chip gr">● active now</span><span class="chip" style="background:linear-gradient(135deg,rgba(184,137,42,.15),rgba(107,63,160,.1));border:1px solid rgba(184,137,42,.3);color:var(--gold);font-size:10px;">⬡ Underground Tier</span><span class="chip d">7 shows</span><span class="chip v">underground + elevated</span>
+    <div id="profBio" style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:12px;overflow-wrap:anywhere;">nyc. gym. late nights. drake when i need it. pawsa &amp; kettama on the weekends. kiki valjiic when the night gets serious.</div>
+    <div id="profTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+      <span class="chip g">Night Architect</span><span class="chip gr" data-status>● active now</span><span class="chip" style="background:linear-gradient(135deg,rgba(184,137,42,.15),rgba(107,63,160,.1));border:1px solid rgba(184,137,42,.3);color:var(--gold);font-size:10px;">⬡ Underground Tier</span><span class="chip d">7 shows</span><span class="chip v">underground + elevated</span>
     </div>
 
 
@@ -2251,6 +2261,67 @@ window.togSet=function(el){
   var dot=el.querySelector('div');
   if(dot)dot.style.left=on?'3px':'18px';
 };
+
+// ── EDIT PROFILE ─────────────────────────────────────────────
+// Edits last until the page is reloaded, so every visitor starts from the same demo.
+(function(){
+  var MAX_TAGS=8,draft=[];
+  var $=function(id){return document.getElementById(id);};
+  function countBio(){$('editBioCount').textContent=$('editBio').value.length+' / '+$('editBio').maxLength;}
+  function drawTags(){
+    var box=$('editTags');box.textContent='';
+    draft.forEach(function(chip){
+      var b=document.createElement('button');
+      b.type='button';b.className=chip.className+' edit-chip';b.style.cssText=chip.style.cssText;
+      b.textContent=chip.textContent+' ×';
+      b.setAttribute('aria-label','remove '+chip.textContent);
+      b.onclick=function(){draft=draft.filter(function(c){return c!==chip;});$('editTagErr').textContent='';drawTags();$('editTitle').focus({preventScroll:true});};
+      box.appendChild(b);
+    });
+  }
+  // Returns false when the typed tag can't be added.
+  function addTag(){
+    var text=$('editTag').value.trim().replace(/\s+/g,' ');
+    $('editTagErr').textContent='';
+    if(!text)return true;
+    if(draft.some(function(c){return c.textContent.toLowerCase()===text.toLowerCase();})){$('editTagErr').textContent='you already have that tag';return false;}
+    if(draft.length>=MAX_TAGS){$('editTagErr').textContent=MAX_TAGS+' tags is the most you can have';return false;}
+    var chip=document.createElement('span');chip.className='chip d';chip.textContent=text;
+    draft.push(chip);$('editTag').value='';drawTags();
+    return true;
+  }
+  window.openEditProfile=function(){
+    $('editName').value=$('profName').textContent;
+    $('editBio').value=$('profBio').textContent;
+    $('editTag').value='';$('editNameErr').textContent='';$('editTagErr').textContent='';
+    draft=[].slice.call(document.querySelectorAll('#profTags .chip:not([data-status])'));
+    countBio();drawTags();
+    $('editSheet').showModal();
+    $('editSheet').scrollTop=0;
+  };
+  document.addEventListener('DOMContentLoaded',function(){
+    $('editBio').addEventListener('input',countBio);
+    $('editTagAdd').addEventListener('click',addTag);
+    $('editTag').addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addTag();}
+    });
+    $('editCancel').addEventListener('click',function(){$('editSheet').close();});
+    $('editForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var name=$('editName').value.trim();
+      $('editNameErr').textContent=name?'':'add a name to save';
+      if(!name){$('editName').focus();return;}
+      if(!addTag()){$('editTag').focus();return;}
+      document.querySelectorAll('[data-profile-name]').forEach(function(el){el.textContent=name;});
+      $('profBio').textContent=$('editBio').value.trim().replace(/\s+/g,' ');
+      var row=$('profTags');
+      row.querySelectorAll('.chip:not([data-status])').forEach(function(c){if(draft.indexOf(c)===-1)c.remove();});
+      draft.forEach(function(c){if(!row.contains(c))row.appendChild(c);});
+      $('editSheet').close();
+      showToast('✓','profile updated','your changes are on your profile');
+    });
+  });
+})();
 window.shareProfile=function(){
   showToast('🔗','profile link copied','sonar.app/tommy');
 };
@@ -3992,7 +4063,7 @@ buildMyMusic();
       <div style="display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
         <div style="text-align:center;">
           <div style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#1a0838,#3d1060);border:2px solid rgba(184,137,42,.4);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:20px;font-weight:700;color:var(--gold);">T</div>
-          <div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:3px;">Tommy</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:3px;" data-profile-name>Tommy</div>
         </div>
         <div style="width:52px;display:flex;align-items:center;justify-content:center;position:relative;">
           <div style="position:absolute;width:22px;height:22px;border-radius:50%;border:1px solid rgba(184,137,42,.5);animation:pulse 2s ease-out infinite;"></div>
@@ -4036,7 +4107,7 @@ buildMyMusic();
     <!-- STORY — condensed -->
     <div class="card" style="padding:14px;margin-bottom:12px;border-left:3px solid var(--gold);">
       <div style="font-size:12px;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;font-weight:600;margin-bottom:6px;">the connection</div>
-      <div style="font-size:13px;color:var(--ink2);line-height:1.75;">Tommy and Zara both live where PARTYNEXTDOOR bleeds into a Pawsa edit without anyone flinching. Same 2am peak. Both 0.3% Kettama listeners. Both use music as <span style="color:var(--ink);font-weight:600;">architecture</span> — building the emotional environment of every moment they're in.</div>
+      <div style="font-size:13px;color:var(--ink2);line-height:1.75;"><span data-profile-name>Tommy</span> and Zara both live where PARTYNEXTDOOR bleeds into a Pawsa edit without anyone flinching. Same 2am peak. Both 0.3% Kettama listeners. Both use music as <span style="color:var(--ink);font-weight:600;">architecture</span> — building the emotional environment of every moment they're in.</div>
     </div>
 
     <!-- UNCANNY OVERLAP — specific facts that feel spooky -->
@@ -4409,7 +4480,7 @@ buildMyMusic();
     <div style="font-size:10px;color:var(--ink3);letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:10px;">account</div>
     <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:16px;overflow:hidden;margin-bottom:16px;">
       <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);">
-        <div><div style="font-size:13px;font-weight:600;color:var(--ink);">Tommy</div><div style="font-size:11px;color:var(--ink3);">@tommy · new york, ny</div></div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;" data-profile-name>Tommy</div><div style="font-size:11px;color:var(--ink3);">@tommy · new york, ny</div></div>
         <div style="width:36px;height:36px;border-radius:11px;background:var(--gold-lt);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:16px;font-weight:700;color:var(--gold);">T</div>
       </div>
       <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);cursor:pointer;" onclick="showToast('🎵','Spotify connected','847 artists synced · last updated now')">
@@ -4455,6 +4526,30 @@ buildMyMusic();
     <button onclick="closeSettings()" style="width:100%;height:44px;background:var(--ink);border:none;border-radius:14px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:white;cursor:pointer;">done</button>
   </div>
 </div>
+
+
+<!-- ══ EDIT PROFILE SHEET ══ -->
+<dialog id="editSheet" aria-labelledby="editTitle">
+  <form id="editForm" novalidate>
+    <h2 class="serif" id="editTitle" tabindex="-1" autofocus>edit profile</h2>
+    <label for="editName">name</label>
+    <input class="edit-field" id="editName" maxlength="30" autocomplete="off" aria-describedby="editNameErr">
+    <div class="edit-error" id="editNameErr" role="alert"></div>
+    <label for="editBio">bio <span id="editBioCount" style="letter-spacing:0;font-weight:500;"></span></label>
+    <textarea class="edit-field" id="editBio" rows="4" maxlength="160" style="margin-bottom:18px;"></textarea>
+    <div class="edit-label">tags · tap to remove</div>
+    <div id="editTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;">
+      <input class="edit-field" id="editTag" maxlength="24" placeholder="add a tag" aria-label="add a tag" autocomplete="off" aria-describedby="editTagErr">
+      <button type="button" class="btn ghost" id="editTagAdd" style="width:auto;height:auto;padding:0 18px;">add</button>
+    </div>
+    <div class="edit-error" id="editTagErr" role="alert"></div>
+    <div class="edit-actions">
+      <button type="button" class="btn ghost" id="editCancel">cancel</button>
+      <button type="submit" class="btn pri">save</button>
+    </div>
+  </form>
+</dialog>
 
 
 <!-- ══ LIVE SIGNAL SCREEN ══ -->
@@ -4768,17 +4863,13 @@ buildMyMusic();
 
   <!-- ══ POSTS TAB ══ -->
   <div class="pp on" id="zp-posts">
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;border-radius:12px;overflow:hidden;margin-bottom:14px;">
-      <div style="aspect-ratio:1;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.25;">📸</div>
-      <div style="aspect-ratio:1;background:var(--surf3);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.25;">📸</div>
-      <div style="aspect-ratio:1;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.25;">📸</div>
-      <div style="aspect-ratio:1;background:var(--surf3);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.25;">📸</div>
-      <div style="aspect-ratio:1;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.25;">📸</div>
-      <div style="aspect-ratio:1;background:var(--surf3);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.25;">📸</div>
-    </div>
-    <div style="text-align:center;padding:20px 0;">
-      <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;">photos coming soon</div>
-      <div style="font-size:12px;color:var(--ink3);">Zara's posts will appear here</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;border-radius:12px;overflow:hidden;">
+      <img loading="lazy" alt="Zara by a brick wall" src="zara-post-1.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1A1A2E;">
+      <img loading="lazy" alt="hotel lit purple at night" src="zara-post-2.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1A1A2E;">
+      <img loading="lazy" alt="94% sonic match on her phone" src="zara-post-3.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1A1A2E;">
+      <img loading="lazy" alt="golden hour through a café window" src="zara-post-4.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1A1A2E;">
+      <img loading="lazy" alt="gold sound wave fingerprint" src="zara-post-5.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1A1A2E;">
+      <img loading="lazy" alt="steaming coffee" src="zara-post-6.jpg" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1A1A2E;">
     </div>
   </div>
 
