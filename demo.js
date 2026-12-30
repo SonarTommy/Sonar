@@ -48,7 +48,7 @@ function nextCard() {
   const least = Math.min(...GROUPS.map(g => asked[g] || 0)), explore = n < GROUPS.length || n % 5 === 2, loved = new Set(FRIENDS.flatMap(f => [...PEOPLE[f].likes.keys()]));
   let best = null, top = -Infinity;
   for (const s of SONGS.values()) {
-    if (seen.has(s.id) || recent.has(s.artist)) continue;
+    if (seen.has(s.id) || (recent.has(s.artist) && SONGS.size - seen.size > 30)) continue; // near the end, repeat an artist rather than run out early
     const g = L.group(s.group), mine = L.artist(s.artist), fresh = (asked[s.group] || 0) === least;
     // Songs a friend loves get a small push, so there is more to find in common.
     const score = (explore ? (fresh ? 3 : 0) : 1.2 * g + 0.9 * mine) - 0.13 * Math.max(0, s.deep - (mine > 0.2 ? 3 : n / 12)) + (loved.has(s.id) ? 0.3 : 0) + 0.4 * Math.random();
@@ -141,9 +141,9 @@ const SCREENS = {
     if (done < S.goal && !S.next) S.next = nextCard();
     const s = done < S.goal ? S.next : null;
     if (!s) {
-      const top = learn().top.slice(0, 3);
-      return `<div class="mid"><h1 style="font-size:46px">${ready() ? `${n} songs you love.` : 'Still getting to know you.'}</h1><p class="mute" style="font-size:17px;margin-top:12px">${ready() ? (top.length ? `So far you lean toward ${esc(top.join(', '))}. Every answer changes what comes next.` : 'You like a bit of everything so far.') : `Love ${NEED - n} more and you can compare with a friend.`}</p></div>
-        ${ready() ? btn('tab', 'See your friends', 'go', 'friends') : ''}<div style="height:10px"></div>${btn('more', 'Keep swiping', ready() ? '' : 'go')}`;
+      const top = learn().top.slice(0, 3), all = S.answers.length >= SONGS.size;
+      return `<div class="mid"><h1 style="font-size:46px">${ready() ? `${n} songs you love.` : all ? 'That’s every song.' : 'Still getting to know you.'}</h1><p class="mute" style="font-size:17px;margin-top:12px">${all ? `You’ve been through all ${SONGS.size} songs in this demo. Reload the page to start over.` : ready() ? (top.length ? `So far you lean toward ${esc(top.join(', '))}. Every answer changes what comes next.` : 'You like a bit of everything so far.') : `Love ${NEED - n} more and you can compare with a friend.`}</p></div>
+        ${ready() ? btn('tab', 'See your friends', 'go', 'friends') : ''}<div style="height:10px"></div>${all ? '' : btn('more', 'Keep swiping', ready() ? '' : 'go')}`;
     }
     const ph = s.a.photo, tint = TINTS[[...s.group].reduce((x, c) => x + c.charCodeAt(0), 0) % TINTS.length];
     return `<div class="row" style="justify-content:space-between"><h2 style="font:600 16px 'DM Sans',sans-serif">Song ${done + 1} of ${S.goal}</h2><span class="mute">${ready() ? `${n} loved` : `${n} of ${NEED} loved`}</span></div>
@@ -233,7 +233,10 @@ function render(keep) {
 }
 function open(v, arg = '') { if (ALONE) { cur = { v, arg }; history.pushState(cur, ''); } else { stack.push(cur); cur = { v, arg }; } arrive(); }
 function arrive() { if (cur.v === 'person') S.news.delete(cur.arg); render(); const h = view.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
-const goBack = () => { if (ALONE) history.back(); else { cur = stack.pop() || cur; arrive(); } };
+// The browser goes back a moment after it's asked, so a double tap would go back twice.
+let leaving = 0;
+const rewind = n => { if (Date.now() - leaving < 500) return; leaving = Date.now(); history.go(-n); };
+const goBack = () => { if (ALONE) rewind(1); else { cur = stack.pop() || cur; arrive(); } };
 if (ALONE) { history.replaceState(cur, ''); addEventListener('popstate', e => { if (e.state && SCREENS[e.state.v]) { cur = e.state; arrive(); } }); }
 
 // ── Taps ───────────────────────────────────────────────────────
@@ -248,9 +251,10 @@ const ACT = {
   opener: i => { S.opener = +i; render(true); $(`[data-act=opener][data-arg="${i}"]`).focus(); },
   react: a => { const [id, k] = a.split(':'); S.swaps.find(x => x.id === +id).reaction = k; render(true); $(`[data-arg="${a}"]`).focus(); },
   send: a => {
+    if (Date.now() - leaving < 500) return;
     const i = a.indexOf(':'), id = a.slice(0, i), song = a.slice(i + 1), x = { id: S.swaps.length, with: id, mine: true, song, note: $('#note').value.trim(), reaction: null }, p = PEOPLE[id];
     S.swaps.push(x);
-    if (ALONE) { history.go(-2); } else { stack.pop(); cur = stack.pop(); arrive(); }
+    if (ALONE) { rewind(2); } else { stack.pop(); cur = stack.pop(); arrive(); }
     say(`Sent to ${p.name}`);
     // Sample people answer after a few seconds, to show what a reply feels like.
     setTimeout(() => {
@@ -260,7 +264,8 @@ const ACT = {
     }, 4000);
   },
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b.dataset.arg); });
+// While a swiped card is still leaving, its buttons wait, so the next song isn't answered unseen.
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && $('.song.fly') && /^(answer|undo|rating)$/.test(b.dataset.act)) return; if (b) ACT[b.dataset.act](b.dataset.arg); });
 document.addEventListener('submit', e => { e.preventDefault(); S.me = { name: $('#eName').value.trim(), bio: $('#eBio').value.trim(), tags: [...new Set($('#eTags').value.split(',').map(t => t.trim()).filter(Boolean))].slice(0, 5) }; goBack(); });
 
 // ── The song card and its love dial ────────────────────────────
