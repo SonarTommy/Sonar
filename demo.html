@@ -69,12 +69,12 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 11px);width:8px;height:8px}
 .song{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--up);border:2px solid var(--line);border-radius:24px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .song.fly{transition:transform .22s ease-in}
 .song.home{transition:transform .22s ease-out}
-.art{position:relative;height:62%;overflow:hidden;flex:none}
+.art{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;pointer-events:none}
 .art b{display:block;padding:26px 22px;font:italic 400 70px/1 var(--serif);overflow-wrap:break-word}
 .art b.long{font-size:50px}
 .credit{position:absolute;right:0;bottom:0;max-width:92%;padding:4px 9px;background:rgba(8,8,16,.78);border-top-left-radius:8px;font-size:11px;line-height:1.35;color:var(--ink);text-decoration:none}
-.name{flex:1;min-height:0;padding:10px 20px;display:flex;flex-direction:column;justify-content:center}
+.name{flex:none;min-height:38%;padding:10px 20px;display:flex;flex-direction:column;justify-content:center}
 .name h2{font-size:36px;line-height:1.06;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .name h2.long{font-size:27px}
 .name p{color:var(--mute);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
